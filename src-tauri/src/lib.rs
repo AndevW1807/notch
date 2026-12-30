@@ -1,23 +1,29 @@
 #![forbid(unsafe_code)]
 
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::Duration;
 
 use anyhow::Context;
 use notch_core::{Bus, Command, Event, NotchState, Registry};
 use notch_reloj::RelojModule;
 use tauri::{
-    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow, WindowEvent,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 
 const EVENT_NAME: &str = "notch-event";
 const TOP_MARGIN: i32 = 8;
+const ARROW_WIDTH: f64 = 22.0;
+const ARROW_HEIGHT: f64 = 12.0;
 
 struct AppState {
     bus: Bus,
     notch_state: Mutex<NotchState>,
     visible: Mutex<bool>,
+    ignore_outside_click: AtomicBool,
     _registry: Registry,
 }
 
@@ -57,6 +63,7 @@ pub fn run() -> anyhow::Result<()> {
             bus: bus.clone(),
             notch_state: Mutex::new(NotchState::Idle),
             visible: Mutex::new(true),
+            ignore_outside_click: AtomicBool::new(false),
             _registry: registry,
         })
         .invoke_handler(tauri::generate_handler![dispatch])
@@ -65,7 +72,8 @@ pub fn run() -> anyhow::Result<()> {
             configure_window(&handle)?;
             configure_tray(&handle, bus.clone())?;
             spawn_command_loop(handle.clone(), command_rx);
-            spawn_event_loop(handle, event_rx);
+            spawn_event_loop(handle.clone(), event_rx);
+            spawn_outside_click_loop(handle);
             Ok(())
         })
         .run(tauri::generate_context!())
@@ -86,6 +94,37 @@ fn configure_window(app: &AppHandle) -> anyhow::Result<()> {
     window
         .set_focusable(false)
         .context("no se pudo dejar el notch sin foco en reposo")?;
+
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Focused(false))
+            && let Err(error) = hide_if_expanded_unfocused(&handle)
+        {
+            tracing::error!(error = %error, "no se pudo ocultar el notch al perder el foco");
+        }
+    });
+
+    Ok(())
+}
+
+fn hide_if_expanded_unfocused(app: &AppHandle) -> anyhow::Result<()> {
+    let app_state = app.state::<AppState>();
+    let visible = *app_state
+        .visible
+        .lock()
+        .map_err(|_| anyhow::anyhow!("la visibilidad del notch quedó envenenada"))?;
+    let state = *app_state
+        .notch_state
+        .lock()
+        .map_err(|_| anyhow::anyhow!("el estado del notch quedó envenenado"))?;
+
+    if visible && state == NotchState::Expanded {
+        app_state
+            .bus
+            .send_command(Command::HideTemporarily)
+            .context("no se pudo ocultar el notch al perder el foco")?;
+    }
+
     Ok(())
 }
 
@@ -180,10 +219,18 @@ fn handle_command(app: &AppHandle, command: Command) -> anyhow::Result<()> {
 }
 
 fn set_notch_state(app: &AppHandle, state: NotchState) -> anyhow::Result<()> {
+    let app_state = app.state::<AppState>();
+    let visible = *app_state
+        .visible
+        .lock()
+        .map_err(|_| anyhow::anyhow!("la visibilidad del notch quedó envenenada"))?;
+    if !visible {
+        return Ok(());
+    }
+
     let window = main_window(app)?;
     apply_state_to_window(&window, state)?;
 
-    let app_state = app.state::<AppState>();
     *app_state
         .notch_state
         .lock()
@@ -198,22 +245,41 @@ fn set_notch_state(app: &AppHandle, state: NotchState) -> anyhow::Result<()> {
 
 fn set_visibility(app: &AppHandle, visible: bool) -> anyhow::Result<()> {
     let window = main_window(app)?;
+    let app_state = app.state::<AppState>();
+
     if visible {
-        window.show().context("no se pudo mostrar el notch")?;
-        let state = *app
-            .state::<AppState>()
+        app_state.ignore_outside_click.store(true, Ordering::SeqCst);
+        *app_state
             .notch_state
             .lock()
-            .map_err(|_| anyhow::anyhow!("el estado del notch quedó envenenado"))?;
-        apply_state_to_window(&window, state)?;
+            .map_err(|_| anyhow::anyhow!("el estado del notch quedó envenenado"))? =
+            NotchState::Idle;
+        window.show().context("no se pudo mostrar el notch")?;
+        apply_state_to_window(&window, NotchState::Idle)?;
+        app_state
+            .bus
+            .send_event(Event::NotchStateChanged {
+                state: NotchState::Idle,
+            })
+            .context("no se pudo publicar el cambio de estado")?;
     } else {
-        window.hide().context("no se pudo ocultar el notch")?;
         window
             .set_focusable(false)
             .context("no se pudo quitar el foco al ocultar")?;
+        apply_arrow_bounds(&window)?;
+        *app_state
+            .notch_state
+            .lock()
+            .map_err(|_| anyhow::anyhow!("el estado del notch quedó envenenado"))? =
+            NotchState::Idle;
+        app_state
+            .bus
+            .send_event(Event::NotchStateChanged {
+                state: NotchState::Idle,
+            })
+            .context("no se pudo publicar el cambio de estado")?;
     }
 
-    let app_state = app.state::<AppState>();
     *app_state
         .visible
         .lock()
@@ -224,6 +290,100 @@ fn set_visibility(app: &AppHandle, visible: bool) -> anyhow::Result<()> {
         .send_event(Event::VisibilityChanged { visible })
         .context("no se pudo publicar el cambio de visibilidad")?;
     Ok(())
+}
+
+fn apply_arrow_bounds(window: &WebviewWindow) -> anyhow::Result<()> {
+    apply_centered_bounds(window, ARROW_WIDTH, ARROW_HEIGHT)
+}
+
+fn spawn_outside_click_loop(app: AppHandle) {
+    thread::spawn(move || {
+        let Some(pointer) = notch_platform::PointerButtons::new() else {
+            tracing::error!("no se pudo iniciar la detección de clics fuera del notch");
+            return;
+        };
+
+        let mut was_pressed = false;
+        loop {
+            let pressed = pointer.primary_pressed();
+            let app_state = app.state::<AppState>();
+
+            if app_state.ignore_outside_click.load(Ordering::SeqCst) {
+                if !pressed {
+                    app_state
+                        .ignore_outside_click
+                        .store(false, Ordering::SeqCst);
+                }
+                was_pressed = pressed;
+                thread::sleep(Duration::from_millis(16));
+                continue;
+            }
+
+            if pressed && !was_pressed {
+                let handle = app.clone();
+                if let Err(error) = handle.run_on_main_thread({
+                    let handle = handle.clone();
+                    move || {
+                        if let Err(error) = hide_if_click_outside(&handle) {
+                            tracing::error!(
+                                error = %error,
+                                "no se pudo ocultar el notch tras un clic fuera"
+                            );
+                        }
+                    }
+                }) {
+                    tracing::error!(
+                        error = %error,
+                        "no se pudo pasar el clic fuera al hilo principal"
+                    );
+                }
+            }
+
+            was_pressed = pressed;
+            thread::sleep(Duration::from_millis(16));
+        }
+    });
+}
+
+fn hide_if_click_outside(app: &AppHandle) -> anyhow::Result<()> {
+    let app_state = app.state::<AppState>();
+    let visible = *app_state
+        .visible
+        .lock()
+        .map_err(|_| anyhow::anyhow!("la visibilidad del notch quedó envenenada"))?;
+    if !visible {
+        return Ok(());
+    }
+
+    let window = main_window(app)?;
+    if cursor_inside_window(app, &window)? {
+        return Ok(());
+    }
+
+    app_state
+        .bus
+        .send_command(Command::HideTemporarily)
+        .context("no se pudo ocultar el notch tras un clic fuera")?;
+    Ok(())
+}
+
+fn cursor_inside_window(app: &AppHandle, window: &WebviewWindow) -> anyhow::Result<bool> {
+    let cursor = app
+        .cursor_position()
+        .context("no se pudo leer la posición del cursor")?;
+    let position = window
+        .outer_position()
+        .context("no se pudo leer la posición del notch")?;
+    let size = window
+        .outer_size()
+        .context("no se pudo leer el tamaño del notch")?;
+
+    let left = f64::from(position.x);
+    let top = f64::from(position.y);
+    let right = left + f64::from(size.width);
+    let bottom = top + f64::from(size.height);
+
+    Ok(cursor.x >= left && cursor.x < right && cursor.y >= top && cursor.y < bottom)
 }
 
 fn apply_state_to_window(window: &WebviewWindow, state: NotchState) -> anyhow::Result<()> {

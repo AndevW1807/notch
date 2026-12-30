@@ -5,21 +5,34 @@
   [class.hidden]="!visible()"
   (mouseleave)="onPointerLeave()"
 >
-  <button
-    type="button"
-    class="capsule"
-    [attr.aria-expanded]="state() === 'expanded'"
-    aria-controls="notch-panel"
-    (mouseenter)="onPointerEnter()"
-    (click)="onActivate()"
-    [attr.aria-label]="'Hora ' + time()"
-  >
-    <app-reloj [time]="time()" />
-  </button>
+  @if (!visible()) {
+    <button type="button" class="reveal" aria-label="Mostrar notch" (click)="onReveal()">
+      <span class="arrow" aria-hidden="true"></span>
+    </button>
+  } @else {
+    <button
+      type="button"
+      class="backdrop"
+      aria-label="Ocultar notch"
+      (click)="onBackdropClick()"
+    ></button>
 
-  @if (state() === 'expanded') {
-    <div id="notch-panel" class="panel">
-      <p>El notch está listo. Los módulos se conectarán en las siguientes fases.</p>
-    </div>
+    <button
+      type="button"
+      class="capsule"
+      [attr.aria-expanded]="state() === 'expanded'"
+      aria-controls="notch-panel"
+      (mouseenter)="onPointerEnter()"
+      (click)="onActivate()"
+      [attr.aria-label]="'Hora ' + time()"
+    >
+      <app-reloj [time]="time()" />
+    </button>
+
+    @if (state() === 'expanded') {
+      <div id="notch-panel" class="panel">
+        <p>El notch está listo. Los módulos se conectarán en las siguientes fases.</p>
+      </div>
+    }
   }
 </section>

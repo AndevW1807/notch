@@ -45,6 +45,16 @@ export class NotchShellComponent {
     void this.send({ type: 'setNotchState', state: next });
   }
 
+  onBackdropClick(): void {
+    if (this.visible()) {
+      void this.send({ type: 'hideTemporarily' });
+    }
+  }
+
+  onReveal(): void {
+    void this.send({ type: 'show' });
+  }
+
   private async bindEvents(): Promise<void> {
     this.unlisten = await listen<NotchEvent>('notch-event', (event) => {
       const payload = event.payload;
