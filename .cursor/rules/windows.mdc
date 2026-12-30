@@ -1,0 +1,15 @@
+---
+description: API de plataforma independiente del SO en crates/platform
+globs: "crates/platform/**"
+alwaysApply: false
+---
+
+# Plataforma Windows
+
+- Este crate expone una API independiente del sistema operativo.
+- Nunca usar `unsafe {}`, `unsafe fn` ni `unsafe impl`.
+- No llamar APIs Win32 del crate `windows` mientras exijan `unsafe`.
+- Los tipos nativos del sistema no salen de este crate.
+- Los ajustes de ventana que Tauri ya cubre se hacen en `src-tauri` con APIs seguras de Tauri.
+- Named Pipes, si un módulo se aísla en otro proceso, se implementan aquí con APIs seguras.
+- Este crate no depende de Tauri. La bandeja y los plugins se configuran en `src-tauri`.

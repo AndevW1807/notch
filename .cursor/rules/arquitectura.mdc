@@ -1,0 +1,75 @@
+---
+description: Arquitectura, límites de crates, comunicación y fases de Notch
+globs: "**/*"
+alwaysApply: true
+---
+
+# Arquitectura de Notch
+
+App de escritorio. Primero Windows; Linux y macOS después.
+Plataforma modular centrada en un notch en la parte superior de la pantalla, similar a Dynamic Island.
+Toda la lógica va en Rust. Angular solo presenta y captura la interacción.
+El notch solo coordina y presenta. La lógica vive en los módulos.
+
+## Estructura
+
+Un solo ejecutable:
+
+- `ui/`: proyecto Angular + TypeScript
+- `src-tauri/`: binario de Tauri 2; une Rust, la bandeja y los plugins
+- `crates/core`: `Command`, `Event`, canales, trait `Module`, registro y configuración
+- `crates/platform`: API de plataforma independiente del SO, sin `unsafe`
+- `crates/storage`: SQLite propio de la app
+- `crates/modules/<nombre>`: un crate por módulo
+
+Carpetas de módulos: `reloj`, `monitor`, `terminal`, `whatsapp`, `musica`, `notas`, `notificaciones`, `lanzador`.
+
+Las vistas de cada módulo van en `ui/src/app/modules/<nombre>/`.
+
+## Dependencias y comunicación
+
+- `core` no depende de Tauri, de `platform` ni de ningún módulo.
+- `core`, `platform`, `storage` y los módulos no dependen de Tauri.
+- Los módulos pueden depender de `core`, `platform` y `storage`. Nunca entre sí, ni de `ui/`, ni de Angular.
+- `platform` expone una API independiente del sistema operativo. Nunca usa `unsafe`. Los tipos nativos del SO no salen de ese crate.
+- La interfaz llama comandos de Tauri; `src-tauri` los traduce a `Command` de `core`.
+- Los `Event` de `core` se emiten a Angular como eventos de Tauri.
+- Dentro de Rust, `Command` y `Event` viajan por canales flume.
+- La bandeja y los plugins de Tauri se configuran en `src-tauri`.
+- Tokio corre en el lado Rust. Nunca se bloquea el hilo de la interfaz.
+
+## Librerías
+
+- `ui/`: Angular, TypeScript, CSS, xterm.js
+- `src-tauri/`: Tauri 2, bandeja integrada, plugins oficiales (atajos, inicio automático, actualizaciones)
+- `platform`: API propia, sin `unsafe`
+- `storage`: SQLite propio de la app
+- `modules/monitor`: sysinfo
+- `modules/terminal`: portable-pty
+- `modules/whatsapp`: whatsapp-rust, con su propio almacén SQLite
+
+Transversales en Rust, según el crate: tokio, flume, serde + toml, tracing, anyhow.
+
+## Procesos
+
+No crear microservicios ni servidores HTTP.
+Solo si un módulo necesita aislamiento real se separa en otro proceso, comunicado por Named Pipes. Antes de hacerlo, preguntar.
+
+## Datos y Git
+
+Los datos de la app viven en `%APPDATA%\notch\`. Esa ruta queda fuera del repositorio.
+Para copias locales de sesión en el árbol del proyecto, ignorar `/data/`, `*.db`, `*.db-wal` y `*.db-shm`.
+
+## Fases
+
+0. Entorno
+1. Workspace, `core` mínimo (`Command`, `Event` y canales), notch (ventana, estados, animaciones) y bandeja. La interfaz y la bandeja se comunican por el bus desde el inicio.
+2. Trait `Module`, registro y reloj
+3. Monitor del sistema
+4. Terminal con PowerShell
+5. WhatsApp (QR, recibir, responder)
+6. Notificaciones, música, notas y lanzador
+7. Configuración, atajos globales, inicio automático, actualizaciones e instalador
+
+Los plugins de terceros quedan para después.
+No avanzar de fase sin que la anterior funcione.

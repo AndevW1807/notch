@@ -1,0 +1,25 @@
+<section
+  class="notch"
+  [class.preview]="state() === 'preview'"
+  [class.expanded]="state() === 'expanded'"
+  [class.hidden]="!visible()"
+  (mouseleave)="onPointerLeave()"
+>
+  <button
+    type="button"
+    class="capsule"
+    [attr.aria-expanded]="state() === 'expanded'"
+    aria-controls="notch-panel"
+    (mouseenter)="onPointerEnter()"
+    (click)="onActivate()"
+    [attr.aria-label]="'Hora ' + time()"
+  >
+    <app-reloj [time]="time()" />
+  </button>
+
+  @if (state() === "expanded") {
+    <div id="notch-panel" class="panel">
+      <p>El notch está listo. Los módulos se conectarán en las siguientes fases.</p>
+    </div>
+  }
+</section>

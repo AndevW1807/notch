@@ -1,0 +1,25 @@
+---
+description: Interfaz Angular del notch, estados, vistas y presentación segura
+globs: "ui/**"
+alwaysApply: false
+---
+
+# UI del notch
+
+- Angular solo presenta y captura la interacción. La lógica vive en Rust.
+- Animaciones con CSS.
+- Las vistas de cada módulo van en `src/app/modules/<nombre>/`.
+- Estados:
+  - Reposo: cápsula
+  - Vista previa: hover o notificación
+  - Expandido: clic
+- Solo el estado expandido toma el foco del teclado.
+- La ventana cambia de tamaño según el estado.
+- Animar las transiciones entre estados.
+- Por defecto el notch va en la pantalla principal. No sigue al cursor.
+- Más adelante se podrá elegir otra pantalla en la configuración.
+- Incluir opción de ocultar la ventana temporalmente.
+- Invocar comandos de Tauri y escuchar eventos de Tauri. No implementar lógica de módulos.
+- El contenido de los mensajes se muestra como texto, nunca como HTML.
+- No cargar contenido remoto.
+- La terminal se dibuja con xterm.js.
