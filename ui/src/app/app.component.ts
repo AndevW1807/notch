@@ -1,10 +1,10 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
-import { NotchShellComponent } from "./notch-shell.component";
+import { NotchShellComponent } from './notch-shell.component';
 
 @Component({
-  selector: "app-root",
+  selector: 'app-root',
   imports: [NotchShellComponent],
-  template: "<app-notch-shell />",
+  template: '<app-notch-shell />',
 })
 export class AppComponent {}

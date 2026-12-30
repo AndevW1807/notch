@@ -6,9 +6,9 @@ use anyhow::Context;
 use notch_core::{Bus, Command, Event, NotchState, Registry};
 use notch_reloj::RelojModule;
 use tauri::{
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow,
 };
 
 const EVENT_NAME: &str = "notch-event";
@@ -37,7 +37,10 @@ pub fn run() -> anyhow::Result<()> {
                 .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
         )
         .init();
-    tracing::info!(platform = notch_platform::platform_name(), "iniciando Notch");
+    tracing::info!(
+        platform = notch_platform::platform_name(),
+        "iniciando Notch"
+    );
 
     let (bus, receivers) = Bus::new();
     let command_rx = receivers.commands;

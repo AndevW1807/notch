@@ -2,7 +2,7 @@
 /target/
 **/*.rs.bk
 
-# Node / Angular
+# Node / Angular / bun
 /node_modules/
 /ui/node_modules/
 /ui/dist/
@@ -10,6 +10,7 @@
 /ui/out-tsc/
 npm-debug.log
 yarn-error.log
+bun-debug.log
 
 # Local session copies
 /data/

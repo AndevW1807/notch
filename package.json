@@ -2,12 +2,25 @@
   "name": "notch",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "ui"
+  ],
   "scripts": {
-    "start": "npm start --prefix ui",
-    "build": "npm run build --prefix ui",
-    "tauri": "tauri"
+    "start": "bun run --filter notch-ui start",
+    "build": "bun run --filter notch-ui build",
+    "tauri": "tauri",
+    "format": "prettier --write . && cargo fmt --all",
+    "format:check": "prettier --check . && cargo fmt --all -- --check",
+    "lint": "bun run --filter notch-ui lint && cargo clippy --workspace --all-targets -- -D warnings",
+    "test": "cargo test --workspace",
+    "check": "bun run format:check && bun run lint && bun run test"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
-  }
+    "@tauri-apps/cli": "^2",
+    "prettier": "^3.8.1"
+  },
+  "trustedDependencies": [
+    "@parcel/watcher"
+  ]
 }
