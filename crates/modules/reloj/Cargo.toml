@@ -1,0 +1,11 @@
+[package]
+name = "notch-reloj"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+notch-core = { path = "../../core" }
+time.workspace = true
+tracing.workspace = true

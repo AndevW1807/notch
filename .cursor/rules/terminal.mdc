@@ -1,0 +1,13 @@
+---
+description: Ejecución segura y sesiones persistentes de la terminal integrada
+globs: "crates/modules/terminal/**"
+alwaysApply: false
+---
+
+# Terminal
+
+- Solo ejecuta lo que el usuario escribe o confirma.
+- Ningún evento externo (por ejemplo un mensaje recibido) puede ejecutar comandos.
+- Sesiones persistentes: el proceso de PowerShell sobrevive a ocultar o colapsar el notch.
+- Fase 4: PowerShell en Windows, conectado con portable-pty.
+- El dibujo de la terminal va en `ui/` con xterm.js. Este crate no renderiza.

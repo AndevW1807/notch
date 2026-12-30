@@ -1,0 +1,19 @@
+---
+description: Binario Tauri, ventana, bandeja, plugins, comandos y permisos
+globs: "src-tauri/**"
+alwaysApply: false
+---
+
+# Tauri
+
+- `src-tauri` es el binario: traduce comandos de Tauri a `Command` de `core` y emite `Event` de `core` como eventos de Tauri.
+- Aquí se configuran la bandeja integrada y los plugins oficiales (atajos, inicio automático, actualizaciones).
+- Ventana: sin bordes, transparente, siempre encima y fuera de la barra de tareas.
+- Arriba y centrada. Por defecto en la pantalla principal. No sigue al cursor.
+- Compatible con varios monitores. Incluir opción de ocultarla temporalmente.
+- Solo el estado expandido toma el foco del teclado.
+- La ventana cambia de tamaño según el estado: reposo, vista previa, expandido.
+- Los ajustes de ventana se hacen con APIs seguras de Tauri. Nunca usar `unsafe`.
+- Permisos (capabilities) mínimos.
+- No cargar contenido remoto en la interfaz.
+- Atajos globales: fase 7. Bandeja: fase 1.

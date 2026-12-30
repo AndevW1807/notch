@@ -1,0 +1,26 @@
+[package]
+name = "notch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Notch desktop shell"
+authors = ["you"]
+
+[lib]
+name = "notch_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow.workspace = true
+flume.workspace = true
+notch-core = { path = "../crates/core" }
+notch-platform = { path = "../crates/platform" }
+notch-reloj = { path = "../crates/modules/reloj" }
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = ["tray-icon"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true

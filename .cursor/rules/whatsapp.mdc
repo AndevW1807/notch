@@ -1,0 +1,15 @@
+---
+description: Privacidad, sesión, almacén y límites de envío del módulo WhatsApp
+globs: "crates/modules/whatsapp/**"
+alwaysApply: false
+---
+
+# WhatsApp
+
+- Conversaciones, notificaciones y envío de respuestas. Fase 5: QR, recibir, responder.
+- whatsapp-rust no es oficial. Probar solo con un número secundario.
+- No implementar envíos masivos.
+- Almacén SQLite propio de este módulo, distinto del SQLite de `storage`.
+- Nunca registrar en logs mensajes, números ni datos de sesión.
+- Nunca subir la sesión de WhatsApp a Git.
+- Las pruebas nunca usan la sesión real.

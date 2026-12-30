@@ -1,0 +1,24 @@
+---
+description: Contrato, dependencias y catálogo de módulos en crates/modules
+globs: "crates/modules/**"
+alwaysApply: false
+---
+
+# Módulos
+
+Un crate por módulo. Cada módulo implementa el trait `Module` de `core`.
+
+| Carpeta | Módulo |
+|---|---|
+| `reloj` | Reloj (de prueba) |
+| `monitor` | CPU, RAM, GPU, temperatura y red |
+| `terminal` | Terminal integrada con sesiones persistentes |
+| `whatsapp` | Conversaciones, notificaciones y envío |
+| `musica` | Controles de lo que se reproduce en Windows |
+| `notas` | Notas rápidas |
+| `notificaciones` | Notificaciones centralizadas |
+| `lanzador` | Lanzador de aplicaciones |
+
+- Puede depender de `core`, `platform` y `storage`.
+- No depende de otro módulo, de Tauri, de Angular ni de `ui/`.
+- La vista del módulo vive en `ui/src/app/modules/<nombre>/`.

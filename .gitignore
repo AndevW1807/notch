@@ -1,0 +1,31 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Node / Angular
+/node_modules/
+/ui/node_modules/
+/ui/dist/
+/ui/.angular/
+/ui/out-tsc/
+npm-debug.log
+yarn-error.log
+
+# Local session copies
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db

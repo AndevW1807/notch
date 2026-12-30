@@ -1,0 +1,16 @@
+---
+description: Convenciones de Rust, errores y uso de APIs de librerías
+globs: "**/*.rs"
+alwaysApply: false
+---
+
+# Rust
+
+- Sin `unwrap` ni `expect` fuera de pruebas.
+- Propagar errores con contexto (`anyhow` y un mensaje que indique qué falló).
+- Registrar con `tracing`.
+- Serializar configuración con serde + toml.
+- Antes de usar una API de una librería, verificar la versión instalada y su documentación. No inventar métodos.
+- Nunca usar `unsafe {}`, `unsafe fn` ni `unsafe impl`. Cada crate propio lleva `#![forbid(unsafe_code)]`.
+- Si una API de librería exige `unsafe`, no usarla: buscar una alternativa segura o preguntar.
+- `core`, `platform`, `storage` y los módulos no dependen de Tauri.
