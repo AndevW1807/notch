@@ -1,8 +1,169 @@
+:root {
+  /* Resorte con un rebote del 1,5 % para superficies grandes. */
+  --spring: linear(
+    0,
+    0.087,
+    0.27,
+    0.468,
+    0.644,
+    0.781,
+    0.879,
+    0.944,
+    0.983,
+    1.004,
+    1.013,
+    1.015,
+    1.014,
+    1.011,
+    1.008,
+    1.005,
+    1.003,
+    1.002,
+    1.001,
+    1,
+    1
+  );
+  /* Resorte más vivo para controles pequeños. */
+  --spring-bouncy: linear(
+    0,
+    0.101,
+    0.322,
+    0.568,
+    0.783,
+    0.941,
+    1.038,
+    1.085,
+    1.095,
+    1.083,
+    1.061,
+    1.038,
+    1.018,
+    1.004,
+    0.995,
+    0.992,
+    0.991,
+    0.992,
+    0.995,
+    0.997,
+    1
+  );
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 0.7, 0.2);
+  --ease-close: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --t-press: 120ms;
+  --t-hover: 180ms;
+  --t-exit: 160ms;
+  --t-close: 280ms;
+  --t-enter: 360ms;
+  /* Debe terminar antes de que Rust recorte la ventana (480 ms). */
+  --t-morph: 400ms;
+}
+
 html,
 body {
+  pointer-events: none;
   margin: 0;
   width: 100%;
   height: 100%;
   background: transparent;
   overflow: hidden;
+}
+
+/* Animaciones compartidas. Usan `translate` y `scale` para no pisar `transform`. */
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise, 10px);
+  }
+}
+
+@keyframes motion-sink {
+  to {
+    opacity: 0;
+    translate: 0 var(--rise, 10px);
+  }
+}
+
+@keyframes motion-slide-in {
+  from {
+    opacity: 0;
+    translate: var(--slide, 24px) 0;
+  }
+}
+
+@keyframes motion-slide-out {
+  to {
+    opacity: 0;
+    translate: var(--slide, 24px) 0;
+  }
+}
+
+@keyframes motion-pop-in {
+  from {
+    opacity: 0;
+    scale: var(--pop, 0.9);
+  }
+}
+
+@keyframes motion-pop-out {
+  to {
+    opacity: 0;
+    scale: var(--pop, 0.9);
+  }
+}
+
+@keyframes motion-bump {
+  40% {
+    scale: 1.3;
+  }
+}
+
+.motion-rise {
+  animation: motion-rise var(--t-enter) var(--spring) backwards;
+}
+
+.motion-sink {
+  pointer-events: none;
+  animation: motion-sink var(--t-exit) var(--ease-in) forwards;
+}
+
+.motion-slide-in {
+  animation: motion-slide-in var(--t-enter) var(--spring) backwards;
+}
+
+.motion-slide-out {
+  pointer-events: none;
+  animation: motion-slide-out var(--t-exit) var(--ease-in) forwards;
+}
+
+.motion-pop-in {
+  animation: motion-pop-in var(--t-enter) var(--spring-bouncy) backwards;
+}
+
+.motion-pop-out {
+  pointer-events: none;
+  animation: motion-pop-out var(--t-exit) var(--ease-in) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

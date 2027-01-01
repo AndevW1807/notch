@@ -32,7 +32,11 @@
                 "output": "assets"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": [
+              "src/styles.css",
+              "src/app/modules/himnos/himnos-app.css",
+              "src/app/modules/himnos/himnos-motion.css"
+            ]
           },
           "configurations": {
             "production": {

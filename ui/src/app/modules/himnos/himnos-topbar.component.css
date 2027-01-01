@@ -1,0 +1,130 @@
+:host {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 480px) 1fr;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 14px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.center {
+  gap: 8px;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.home {
+  width: 38px;
+  height: 38px;
+  background: var(--hm-raised) !important;
+}
+
+form {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  color: var(--hm-muted);
+}
+
+form app-himnos-icon {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  pointer-events: none;
+  transition:
+    color var(--t-hover) ease,
+    scale var(--t-enter) var(--spring-bouncy);
+}
+
+form:focus-within app-himnos-icon {
+  color: #fff;
+  scale: 1.1;
+}
+
+input {
+  width: 100%;
+  height: 38px;
+  padding: 0 16px 0 42px;
+  border: 1px solid var(--hm-line);
+  border-radius: 999px;
+  background: var(--hm-raised);
+  color: #fff;
+  font: inherit;
+  transition:
+    background-color var(--t-hover) ease,
+    border-color var(--t-hover) ease;
+}
+
+input:hover,
+input:focus {
+  border-color: rgb(255 255 255 / 18%);
+  background: var(--hm-hover);
+}
+
+input::placeholder {
+  color: var(--hm-muted);
+}
+
+.profile {
+  position: relative;
+  margin-right: 6px;
+}
+
+.avatar {
+  display: block;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--hm-raised);
+}
+
+.avatar:hover:not(:active) {
+  scale: 1.06;
+}
+
+.avatar app-himnos-cover {
+  --icon: 16px;
+  width: 30px;
+  border-radius: 50%;
+}
+
+.menu {
+  --pop: 0.8;
+  transform-origin: calc(100% - 18px) -8px;
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 10;
+  width: 200px;
+  padding: 6px;
+  border: 1px solid var(--hm-line);
+  border-radius: 10px;
+  background: var(--hm-hover);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 50%);
+}
+
+.name {
+  padding: 8px 10px;
+  font-weight: 700;
+}
+
+.menu button {
+  --icon: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 6px;
+}
+
+.menu button:hover {
+  background: rgb(255 255 255 / 8%);
+}

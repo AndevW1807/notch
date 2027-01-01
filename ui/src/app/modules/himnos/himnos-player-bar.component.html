@@ -1,0 +1,146 @@
+<div class="now">
+  @if (player().track; as track) {
+    @for (uri of [track.uri]; track uri) {
+      <div class="track">
+        <app-himnos-cover [cover]="track.cover" />
+        <div class="text">
+          <p class="title hm-clip">{{ track.title || 'Cargando…' }}</p>
+          <p class="sub hm-clip">{{ track.subtitle }}</p>
+        </div>
+      </div>
+    }
+    <button
+      type="button"
+      class="hm-icon-btn"
+      [class.on]="liked()"
+      [attr.aria-pressed]="liked()"
+      aria-label="Me gusta la canción actual"
+      (click)="himnos.toggleLike(track.uri)"
+    >
+      <app-himnos-icon
+        [name]="liked() ? 'heartFill' : 'heart'"
+        [motion]="liked() && himnos.toggledLike() === track.uri ? 'hm-bump' : ''"
+      />
+    </button>
+  } @else {
+    <p class="sub">Elige algo para escuchar</p>
+  }
+</div>
+
+<div class="center">
+  <div class="controls">
+    <button
+      type="button"
+      class="hm-icon-btn"
+      [class.on]="player().shuffle"
+      [attr.aria-pressed]="player().shuffle"
+      aria-label="Aleatorio"
+      title="Aleatorio"
+      (click)="himnos.run('toggleShuffle')"
+    >
+      <app-himnos-icon name="shuffle" />
+    </button>
+    <button
+      type="button"
+      class="hm-icon-btn"
+      aria-label="Anterior"
+      [disabled]="!player().track"
+      (click)="himnos.run('previous')"
+    >
+      <app-himnos-icon class="prev" name="previous" />
+    </button>
+    <button
+      type="button"
+      class="hm-play"
+      [class.busy]="player().loading"
+      [attr.aria-label]="player().playing ? 'Pausar' : 'Reproducir'"
+      [disabled]="!player().track"
+      (click)="himnos.run('togglePlay')"
+    >
+      <app-himnos-icon [name]="player().playing ? 'pause' : 'play'" motion="hm-swap" />
+    </button>
+    <button
+      type="button"
+      class="hm-icon-btn"
+      aria-label="Siguiente"
+      [disabled]="!player().track"
+      (click)="himnos.run('next')"
+    >
+      <app-himnos-icon class="next" name="next" />
+    </button>
+    <button
+      type="button"
+      class="hm-icon-btn"
+      [class.on]="player().repeat !== 'off'"
+      [attr.aria-label]="repeatLabel()"
+      [title]="repeatLabel()"
+      (click)="himnos.run('cycleRepeat')"
+    >
+      <app-himnos-icon
+        [name]="player().repeat === 'one' ? 'repeatOne' : 'repeat'"
+        motion="hm-swap"
+      />
+    </button>
+  </div>
+  <div class="timeline">
+    <span>{{ position() | himnosTime }}</span>
+    <input
+      type="range"
+      min="0"
+      step="1000"
+      aria-label="Posición de la canción"
+      [max]="duration()"
+      [value]="position()"
+      [disabled]="!duration()"
+      [style.--fill.%]="progress()"
+      [attr.aria-valuetext]="(position() | himnosTime) + ' de ' + (duration() | himnosTime)"
+      (input)="scrub.set(value($event))"
+      (change)="seek($event)"
+    />
+    <span>{{ duration() | himnosTime }}</span>
+  </div>
+</div>
+
+<div class="side">
+  <button
+    type="button"
+    class="hm-icon-btn"
+    [class.on]="nav().queueOpen"
+    [attr.aria-pressed]="nav().queueOpen"
+    aria-label="Cola de reproducción"
+    title="Cola"
+    (click)="himnos.run('toggleQueue')"
+  >
+    <app-himnos-icon name="queue" />
+  </button>
+  <button
+    type="button"
+    class="hm-icon-btn"
+    [attr.aria-pressed]="player().muted"
+    aria-label="Silenciar"
+    (click)="himnos.run('toggleMute')"
+  >
+    <app-himnos-icon [name]="volume() === 0 ? 'mute' : 'volume'" motion="hm-swap" />
+  </button>
+  <input
+    class="volume"
+    type="range"
+    min="0"
+    max="100"
+    aria-label="Volumen"
+    [value]="volume()"
+    [style.--fill.%]="volume()"
+    [attr.aria-valuetext]="volume() + ' %'"
+    (input)="setVolume($event)"
+  />
+  <button
+    type="button"
+    class="hm-icon-btn"
+    [attr.aria-pressed]="nav().enlarged"
+    aria-label="Ampliar el panel"
+    [title]="nav().enlarged ? 'Reducir el panel' : 'Ampliar el panel'"
+    (click)="himnos.run('toggleEnlarged')"
+  >
+    <app-himnos-icon [name]="nav().enlarged ? 'shrink' : 'expand'" motion="hm-swap" />
+  </button>
+</div>

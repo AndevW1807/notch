@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  text-shadow: none;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background:
+    linear-gradient(rgb(7 9 16 / 60%), rgb(7 9 16 / 60%)),
+    url('/assets/himnos/login-bg.webp') center / cover no-repeat,
+    #0b0d16;
+}
+
+header {
+  flex: none;
+  padding: 10px 12px 6px;
+}
+
+header button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px 0 8px;
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.loading {
+  margin: auto;
+  font-size: 14px;
+  animation:
+    motion-fade-in 240ms ease backwards,
+    breathe 1s ease-in-out 240ms infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.5;
+  }
+}

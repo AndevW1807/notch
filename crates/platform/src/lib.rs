@@ -1,6 +1,12 @@
 #![forbid(unsafe_code)]
 
+mod arrow;
+mod meter;
+
 use device_query::{DeviceQuery, DeviceState};
+
+pub use arrow::{ArrowSpec, NativeArrow};
+pub use meter::{AudioMeter, BAND_COUNT};
 
 /// Platform helpers that stay independent of the operating system.
 pub fn platform_name() -> &'static str {

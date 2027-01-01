@@ -22,7 +22,7 @@ Un solo ejecutable:
 - `crates/storage`: SQLite propio de la app
 - `crates/modules/<nombre>`: un crate por módulo
 
-Carpetas de módulos: `reloj`, `monitor`, `terminal`, `whatsapp`, `musica`, `notas`, `notificaciones`, `lanzador`.
+Carpetas de módulos: `reloj`, `monitor`, `terminal`, `whatsapp`, `musica`, `himnos`, `notas`, `notificaciones`, `lanzador`.
 
 Las vistas de cada módulo van en `ui/src/app/modules/<nombre>/`.
 
@@ -47,6 +47,7 @@ Las vistas de cada módulo van en `ui/src/app/modules/<nombre>/`.
 - `modules/monitor`: sysinfo
 - `modules/terminal`: portable-pty
 - `modules/whatsapp`: whatsapp-rust, con su propio almacén SQLite
+- `modules/himnos`: rspotify, keyring (token en el Administrador de credenciales) y Spotify Soloist para el audio
 
 Transversales en Rust, según el crate: tokio, flume, serde + toml, tracing, anyhow.
 
@@ -54,6 +55,7 @@ Transversales en Rust, según el crate: tokio, flume, serde + toml, tracing, any
 
 No crear microservicios ni servidores HTTP.
 Solo si un módulo necesita aislamiento real se separa en otro proceso, comunicado por Named Pipes. Antes de hacerlo, preguntar.
+Excepción aprobada: `himnos` lanza Spotify Soloist como proceso aparte y lo controla por WebSocket en `127.0.0.1`.
 
 ## Datos y Git
 

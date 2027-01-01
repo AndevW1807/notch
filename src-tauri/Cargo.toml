@@ -17,10 +17,13 @@ tauri-build = { version = "2", features = [] }
 anyhow.workspace = true
 flume.workspace = true
 notch-core = { path = "../crates/core" }
+notch-himnos = { path = "../crates/modules/himnos" }
 notch-platform = { path = "../crates/platform" }
 notch-reloj = { path = "../crates/modules/reloj" }
+notch-storage = { path = "../crates/storage" }
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = ["tray-icon"] }
+tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

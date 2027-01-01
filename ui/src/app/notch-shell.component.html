@@ -1,38 +1,107 @@
 <section
   class="notch"
   [class.preview]="state() === 'preview'"
-  [class.expanded]="state() === 'expanded'"
+  [class.expanded]="expanded()"
   [class.hidden]="!visible()"
+  [class.split]="split()"
+  [class.closing]="closing()"
+  [class.instant]="instant()"
+  [style.--w.px]="layout().width"
+  [style.--h.px]="layout().height"
   (mouseleave)="onPointerLeave()"
 >
-  @if (!visible()) {
-    <button type="button" class="reveal" aria-label="Mostrar notch" (click)="onReveal()">
-      <span class="arrow" aria-hidden="true"></span>
-    </button>
-  } @else {
+  @if (visible()) {
     <button
       type="button"
       class="backdrop"
       aria-label="Ocultar notch"
       (click)="onBackdropClick()"
     ></button>
-
-    <button
-      type="button"
-      class="capsule"
-      [attr.aria-expanded]="state() === 'expanded'"
-      aria-controls="notch-panel"
-      (mouseenter)="onPointerEnter()"
-      (click)="onActivate()"
-      [attr.aria-label]="'Hora ' + time()"
-    >
-      <app-reloj [time]="time()" />
-    </button>
-
-    @if (state() === 'expanded') {
-      <div id="notch-panel" class="panel">
-        <p>El notch está listo. Los módulos se conectarán en las siguientes fases.</p>
-      </div>
-    }
   }
+
+  <div class="stage">
+    <div class="cluster">
+      <button
+        type="button"
+        class="capsule"
+        [attr.inert]="visible() ? null : ''"
+        [attr.aria-expanded]="expanded()"
+        aria-controls="notch-panel"
+        (mouseenter)="onPointerEnter()"
+        (click)="onActivate()"
+        [attr.aria-label]="split() ? nowPlaying()?.title || 'Canción en curso' : 'Hora ' + time()"
+      >
+        @if (split()) {
+          <app-himnos-title [title]="nowPlaying()?.title || ''" />
+          <app-himnos-bars [bands]="levels()" />
+        } @else {
+          <app-reloj [time]="time()" />
+        }
+      </button>
+
+      @if (split()) {
+        <button
+          type="button"
+          class="art"
+          animate.enter="art-in"
+          animate.leave="art-out"
+          [attr.aria-label]="nowPlaying()?.title || 'Abrir Himnos'"
+          (mouseenter)="onPointerEnter()"
+          (click)="onCoverOpen()"
+        >
+          <span class="disc">
+            <app-himnos-cover [cover]="nowPlaying()?.cover" />
+          </span>
+        </button>
+      }
+    </div>
+
+    @if (!visible()) {
+      <button
+        type="button"
+        class="reveal"
+        aria-label="Mostrar notch"
+        animate.enter="reveal-in"
+        (click)="onReveal()"
+      >
+        <span class="arrow" aria-hidden="true"></span>
+      </button>
+    }
+
+    <div
+      id="notch-panel"
+      class="panel"
+      [class.module]="activeModule() !== null"
+      [attr.inert]="expanded() ? null : ''"
+    >
+      @if (expanded() && activeModule() === null) {
+        <div
+          class="view"
+          animate.enter="view-in"
+          animate.leave="view-out"
+          [style.width.px]="homeSize().width"
+          [style.height.px]="homeSize().height"
+        >
+          <app-apps-home [returnTo]="returnTo()" (opened)="openModule($event)" />
+        </div>
+      }
+      @defer (when showHimnos(); prefetch when prefetchHimnos()) {
+        @if (showHimnos()) {
+          <div
+            class="view"
+            animate.enter="view-in"
+            animate.leave="view-out"
+            [style.width.px]="moduleSize().width"
+            [style.height.px]="moduleSize().height"
+          >
+            <app-himnos (closed)="closeModule()" (collapsed)="onActivate()" />
+          </div>
+        }
+      } @placeholder {
+        @if (showHimnos()) {
+          <div class="loading" aria-busy="true"></div>
+        }
+      }
+    </div>
+  </div>
 </section>

@@ -1,0 +1,90 @@
+:host {
+  --pink: #ff4d6d;
+  --pink-strong: #d9264b;
+  --muted: #c5c9d6;
+  font-family: 'Segoe UI', sans-serif;
+  color: #fff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #2c3249;
+  color: #fff;
+  font:
+    600 13px/1.2 'Segoe UI',
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color var(--t-hover) ease,
+    opacity var(--t-hover) ease,
+    scale var(--t-enter) var(--spring-bouncy);
+}
+
+button:active:not(:disabled) {
+  scale: 0.96;
+  transition-duration: var(--t-press);
+}
+
+button:hover:not(:disabled) {
+  background: #3a4160;
+}
+
+button.primary {
+  background: var(--pink-strong);
+  box-shadow: 0 0 18px rgb(255 77 109 / 40%);
+}
+
+button.primary:hover:not(:disabled) {
+  background: #c41f42;
+}
+
+button:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: default;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(10 12 22 / 85%);
+  color: #fff;
+  font:
+    400 13px 'Segoe UI',
+    sans-serif;
+}
+
+input::placeholder {
+  color: #a3a9bc;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

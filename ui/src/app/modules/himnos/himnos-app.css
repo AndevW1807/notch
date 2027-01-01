@@ -1,0 +1,176 @@
+/* Estilos comunes de la vista principal de Himnos. */
+.hm {
+  --hm-bg: #111219;
+  --hm-surface: #181a23;
+  --hm-raised: #22242f;
+  --hm-hover: #2c2f3c;
+  --hm-line: rgb(255 255 255 / 8%);
+  --hm-muted: #a9adbd;
+  --hm-pink: #ff5c7a;
+  --hm-accent: #d9264b;
+  color: #f5f5f8;
+  font:
+    400 13px/1.4 'Segoe UI',
+    sans-serif;
+  text-shadow: none;
+}
+
+.hm *,
+.hm *::before,
+.hm *::after {
+  box-sizing: border-box;
+}
+
+:where(.hm) :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.hm) h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+:where(.hm) h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+:where(.hm) button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.hm) button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hm :is(button, input):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.hm .hm-icon-btn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--hm-muted);
+}
+
+.hm .hm-icon-btn:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(255 255 255 / 8%);
+}
+
+.hm .hm-icon-btn.on {
+  color: var(--hm-pink);
+}
+
+.hm .hm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--hm-raised);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hm .hm-btn:hover:not(:disabled) {
+  background: var(--hm-hover);
+}
+
+.hm .hm-btn.accent {
+  background: var(--hm-accent);
+}
+
+.hm .hm-btn.accent:hover:not(:disabled) {
+  background: #c41f42;
+}
+
+.hm .hm-play {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--hm-accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 40%);
+}
+
+.hm .hm-play:hover:not(:disabled, :active) {
+  scale: 1.08;
+}
+
+.hm .hm-muted {
+  color: var(--hm-muted);
+}
+
+.hm .hm-clip {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm .hm-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3d4b transparent;
+}
+
+.hm .hm-view {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.hm .hm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hm .hm-link {
+  color: var(--hm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hm .hm-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.hm .hm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.hm .hm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

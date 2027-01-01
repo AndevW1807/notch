@@ -1,0 +1,69 @@
+/* Movimiento común de la vista principal de Himnos. */
+:where(.hm) button {
+  --press: 0.96;
+  transition:
+    color var(--t-hover) ease,
+    background-color var(--t-hover) ease,
+    border-color var(--t-hover) ease,
+    box-shadow var(--t-hover) ease,
+    opacity var(--t-hover) ease,
+    translate var(--t-enter) var(--spring-bouncy),
+    scale var(--t-enter) var(--spring-bouncy);
+}
+
+:where(.hm) button:active:not(:disabled) {
+  scale: var(--press);
+  transition-duration: var(--t-press);
+}
+
+.hm :is(.hm-icon-btn, .hm-play) {
+  --press: 0.86;
+}
+
+.hm .hm-view {
+  --rise: 12px;
+  animation: motion-rise var(--t-enter) var(--ease-out) backwards;
+}
+
+/* Solo los primeros elementos entran escalonados. */
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(-n + 10) {
+  --rise: 14px;
+  animation: motion-rise var(--t-enter) var(--spring) calc(var(--i, 0) * 28ms) backwards;
+}
+
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(2) {
+  --i: 1;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(3) {
+  --i: 2;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(4) {
+  --i: 3;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(5) {
+  --i: 4;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(6) {
+  --i: 5;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(7) {
+  --i: 6;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(8) {
+  --i: 7;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(9) {
+  --i: 8;
+}
+.hm :is(.hm-grid, .hm-stagger) > :nth-child(10) {
+  --i: 9;
+}
+
+.hm .hm-swap {
+  --pop: 0.5;
+  animation: motion-pop-in var(--t-enter) var(--spring-bouncy) backwards;
+}
+
+.hm .hm-bump {
+  animation: motion-bump 320ms var(--ease-out);
+}

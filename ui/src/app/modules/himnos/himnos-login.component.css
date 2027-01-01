@@ -1,0 +1,121 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 16px;
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding: 20px 26px;
+  border: 2px solid var(--pink);
+  border-radius: 26px;
+  background: rgb(22 26 43 / 88%);
+  box-shadow: 0 0 28px rgb(255 77 109 / 35%);
+  text-align: center;
+  --pop: 0.92;
+  animation: motion-pop-in 460ms var(--spring) 60ms backwards;
+}
+
+.card > * {
+  animation: motion-rise var(--t-enter) var(--spring) 140ms backwards;
+}
+
+.card > :nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.card > :nth-child(n + 4) {
+  animation-delay: 220ms;
+}
+
+.card > .logo {
+  --pop: 0.7;
+  width: 120px;
+  animation: motion-pop-in 520ms var(--spring-bouncy) 120ms backwards;
+}
+
+.compact {
+  gap: 10px;
+  padding: 16px 26px;
+}
+
+.compact > .logo {
+  width: 76px;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.lead {
+  max-width: 290px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+form {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}
+
+label {
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row button {
+  padding: 0 16px;
+}
+
+.login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status {
+  max-width: 270px;
+}
+
+.message {
+  color: #fff;
+}
+
+.message:empty {
+  display: none;
+}

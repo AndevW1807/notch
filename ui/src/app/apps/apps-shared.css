@@ -1,0 +1,102 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  font:
+    400 13px/1.35 'Segoe UI',
+    sans-serif;
+  text-shadow: none;
+}
+
+header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  animation: motion-rise var(--t-enter) var(--spring) calc(80ms + min(var(--i, 0), 8) * 40ms)
+    backwards;
+}
+
+p {
+  margin: 0;
+  color: #c4c4cc;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #52525b transparent;
+}
+
+button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #f4f4f5;
+  outline-offset: 2px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #2c2c33;
+  font-weight: 600;
+  transition:
+    background-color var(--t-hover) ease,
+    scale var(--t-enter) var(--spring-bouncy);
+}
+
+.action:hover {
+  background: #3d3d46;
+}
+
+.action:active {
+  scale: 0.94;
+  transition-duration: var(--t-press);
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

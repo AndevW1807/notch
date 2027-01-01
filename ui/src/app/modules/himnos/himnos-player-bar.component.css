@@ -1,0 +1,154 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: 84px;
+  padding: 0 16px;
+  border-top: 1px solid var(--hm-line);
+  background: var(--hm-surface);
+}
+
+.now,
+.track,
+.side,
+.controls,
+.timeline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.now,
+.track {
+  gap: 12px;
+}
+
+.track {
+  --slide: -14px;
+  animation: motion-slide-in var(--t-enter) var(--spring) backwards;
+}
+
+.prev,
+.next {
+  transition: translate var(--t-enter) var(--spring-bouncy);
+}
+
+button:active:not(:disabled) .prev {
+  translate: -3px 0;
+  transition-duration: var(--t-press);
+}
+
+button:active:not(:disabled) .next {
+  translate: 3px 0;
+  transition-duration: var(--t-press);
+}
+
+app-himnos-cover {
+  width: 52px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--hm-muted);
+  font-size: 12px;
+}
+
+.center {
+  display: grid;
+  gap: 4px;
+}
+
+.controls {
+  justify-content: center;
+  gap: 10px;
+}
+
+.busy {
+  animation: pulse 0.7s ease-in-out infinite alternate;
+}
+
+.timeline {
+  gap: 10px;
+  color: var(--hm-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline span {
+  width: 34px;
+  text-align: center;
+}
+
+.side {
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* El área de clic es más alta que la barra visible. */
+input[type='range'] {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: -6px 0;
+  background: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hm-pink) var(--fill, 0%), #3a3d4b 0);
+  transition: filter var(--t-hover) ease;
+}
+
+input[type='range']:hover:not(:disabled)::-webkit-slider-runnable-track {
+  filter: brightness(1.25);
+}
+
+input.volume {
+  flex: 0 1 100px;
+  margin-right: 6px;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fff;
+  scale: 0.85;
+  transition: scale var(--t-enter) var(--spring-bouncy);
+}
+
+input[type='range']:is(:hover, :focus-visible)::-webkit-slider-thumb {
+  scale: 1.15;
+}
+
+input[type='range']:active::-webkit-slider-thumb {
+  scale: 1.35;
+}
+
+input[type='range']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input[type='range']:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}

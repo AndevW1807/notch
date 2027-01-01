@@ -24,10 +24,13 @@ impl Module for RelojModule {
 }
 
 fn run_clock(bus: Bus) {
+    let mut published = String::new();
     loop {
         match current_time_label() {
             Ok(time) => {
-                if let Err(error) = bus.send_event(Event::ClockUpdated { time }) {
+                if let Some(event) = change(&mut published, time)
+                    && let Err(error) = bus.send_event(event)
+                {
                     tracing::error!(error = %error, "no se pudo publicar la hora");
                     break;
                 }
@@ -39,6 +42,15 @@ fn run_clock(bus: Bus) {
 
         thread::sleep(Duration::from_secs(1));
     }
+}
+
+/// Solo avisa cuando cambia el minuto mostrado.
+fn change(published: &mut String, time: String) -> Option<Event> {
+    if *published == time {
+        return None;
+    }
+    published.clone_from(&time);
+    Some(Event::ClockUpdated { time })
 }
 
 pub fn current_time_label() -> anyhow::Result<String> {
@@ -58,5 +70,13 @@ mod tests {
     fn formats_hours_and_minutes_with_padding() {
         assert_eq!(format_clock_label(9, 5), "09:05");
         assert_eq!(format_clock_label(21, 15), "21:15");
+    }
+
+    #[test]
+    fn publishes_only_when_the_minute_changes() {
+        let mut published = String::new();
+        assert!(change(&mut published, "09:05".into()).is_some());
+        assert!(change(&mut published, "09:05".into()).is_none());
+        assert!(change(&mut published, "09:06".into()).is_some());
     }
 }
